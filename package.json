@@ -1,7 +1,7 @@
 {
   "name": "lantern-share",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Direct LAN file sharing for two computers",
   "type": "module",
   "main": "desktop/main.cjs",
@@ -12,10 +12,10 @@
     "test": "vitest run",
     "demo:record": "node scripts/demo-record.mjs",
     "desktop:dev": "npm run build && electron .",
-    "desktop:mac": "npm run build && node scripts/make-icon.mjs && electron-builder --mac dmg zip",
-    "desktop:mac:all": "npm run build && node scripts/make-icon.mjs && electron-builder --mac dmg zip --x64 --arm64",
-    "desktop:win": "npm run build && node scripts/make-icon.mjs && electron-builder --win nsis portable --x64",
-    "desktop:linux": "npm run build && node scripts/make-icon.mjs && electron-builder --linux AppImage --x64",
+    "desktop:mac": "npm run build && node scripts/make-icon.mjs && electron-builder --mac dmg zip --publish never",
+    "desktop:mac:all": "npm run build && node scripts/make-icon.mjs && electron-builder --mac dmg zip --x64 --arm64 --publish never",
+    "desktop:win": "npm run build && node scripts/make-icon.mjs && electron-builder --win nsis portable --x64 --publish never",
+    "desktop:linux": "npm run build && node scripts/make-icon.mjs && electron-builder --linux AppImage --x64 --publish never",
     "website:prepare": "node scripts/prepare-website.mjs"
   },
   "dependencies": {
