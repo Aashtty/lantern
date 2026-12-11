@@ -1,0 +1,14 @@
+{
+  "scenario": "Local 100 MB interrupted-transfer simulation; real two-PC LAN test remains manual",
+  "file": "100mb.bin",
+  "sizeBytes": 100000000,
+  "chunkSizeBytes": 32768,
+  "totalChunks": 3052,
+  "verifiedChunksBeforeInterruption": 1526,
+  "bytesTransferredBeforeInterruption": 50003968,
+  "chunksSentAfterResume": 1526,
+  "bytesTransferredAfterResume": 49996032,
+  "retransmittedVerifiedChunks": 0,
+  "sha256": "cf09a3c440b499c8f951fbfa84ee9f6d2e96340977ea2b61b700a7daff79c59b",
+  "completeHashMatched": true
+}

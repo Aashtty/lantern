@@ -1,0 +1,93 @@
+name: Build desktop apps and website
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            command: desktop:mac:all
+            name: mac
+          - os: windows-latest
+            command: desktop:win
+            name: windows
+          - os: ubuntu-latest
+            command: desktop:linux
+            name: linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node scripts/make-icon.mjs
+      - run: npm run ${{ matrix.command }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lantern-${{ matrix.name }}
+          path: |
+            desktop-dist/*.dmg
+            desktop-dist/*.exe
+            desktop-dist/*.AppImage
+          if-no-files-found: error
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: desktop
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lantern-*
+          path: desktop-dist
+          merge-multiple: true
+      - name: Create release and upload installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "Lantern Share $GITHUB_REF_NAME" --generate-notes --draft
+          for asset in desktop-dist/*; do
+            gh release upload "$GITHUB_REF_NAME" "$asset"
+          done
+          gh release edit "$GITHUB_REF_NAME" --draft=false
+      - name: Generate website download links
+        env:
+          RELEASE_BASE_URL: https://github.com/${{ github.repository }}/releases/latest/download
+        run: node scripts/prepare-website.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lantern-website
+          path: website/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/
+
+  deploy:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

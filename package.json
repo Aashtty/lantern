@@ -1,0 +1,84 @@
+{
+  "name": "lantern-share",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Direct LAN file sharing for two computers",
+  "type": "module",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "tsc -b && vite build && node scripts/package.mjs",
+    "start": "node server/index.mjs",
+    "test": "vitest run",
+    "demo:record": "node scripts/demo-record.mjs",
+    "desktop:dev": "npm run build && electron .",
+    "desktop:mac": "npm run build && node scripts/make-icon.mjs && electron-builder --mac dmg zip",
+    "desktop:mac:all": "npm run build && node scripts/make-icon.mjs && electron-builder --mac dmg zip --x64 --arm64",
+    "desktop:win": "npm run build && node scripts/make-icon.mjs && electron-builder --win nsis portable --x64",
+    "desktop:linux": "npm run build && node scripts/make-icon.mjs && electron-builder --linux AppImage --x64",
+    "website:prepare": "node scripts/prepare-website.mjs"
+  },
+  "dependencies": {
+    "@noble/hashes": "^1.8.0",
+    "idb": "^8.0.3",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "ws": "^8.18.0"
+  },
+  "build": {
+    "appId": "dev.lanternshare.desktop",
+    "productName": "Lantern Share",
+    "icon": "build/icon.png",
+    "directories": {
+      "output": "desktop-dist"
+    },
+    "files": [
+      "desktop/main.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "release",
+        "to": "lantern",
+        "filter": [
+          "lantern.mjs",
+          "dist/**/*"
+        ]
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "linux": {
+      "category": "Utility",
+      "target": [
+        "AppImage"
+      ]
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "@types/ws": "^8.5.13",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "fake-indexeddb": "^6.2.9",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8"
+  }
+}
