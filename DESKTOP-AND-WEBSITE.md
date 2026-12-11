@@ -32,7 +32,7 @@ This copies available DMG, EXE, AppImage, and portable ZIP files into `website/d
 1. Create a GitHub repository for this source and push it. The generated installers and 100 MB demo binary are excluded from Git by `.gitignore`.
 2. In the repository settings, enable **Pages** with **GitHub Actions** as the build source.
 3. Push a version tag, for example `git tag v1.0.0` followed by `git push origin v1.0.0`.
-4. The workflow builds macOS (Apple Silicon and Intel), Windows, and Linux installers, attaches them to a GitHub Release, creates real download links on the static website, and deploys it to GitHub Pages. The website URL appears in the workflow's **deploy** job and normally has the form `https://OWNER.github.io/REPOSITORY/`.
+4. The release workflow builds macOS (Apple Silicon and Intel), Windows, and Linux installers and attaches them to a GitHub Release. The separate Pages workflow runs from `main` after the release, creates download links, and deploys the website. Its **deploy** job shows the URL, normally `https://OWNER.github.io/REPOSITORY/`.
 
 The static website is in [`website/`](website/). It has no backend and does not relay files. GitHub is used only to distribute installers and host the marketing page; actual transfers remain on the LAN. If you prefer another website host, run `RELEASE_BASE_URL=https://github.com/OWNER/REPOSITORY/releases/latest/download npm run website:prepare` after collecting the installer files in `desktop-dist/`, then deploy `website/`.
 

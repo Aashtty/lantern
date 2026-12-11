@@ -1,0 +1,42 @@
+name: Publish download website
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: [Build desktop apps and website]
+    types: [completed]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Link the latest release installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_BASE_URL: https://github.com/${{ github.repository }}/releases/latest/download
+        shell: bash
+        run: |
+          mkdir -p desktop-dist
+          gh release view --json assets --jq '.assets[].name' | while IFS= read -r asset; do
+            touch "desktop-dist/$asset"
+          done
+          node scripts/prepare-website.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/
+      - id: deployment
+        uses: actions/deploy-pages@v4
